@@ -3,640 +3,868 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Una sorpresa de Navidad para ti 🎄</title>
+  <title>Enciende el árbol de Navidad 🎄</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Fuente Inter y Playfair Display para el toque festivo -->
+  <!-- Fuentes de Google -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600;1,700&display=swap" rel="stylesheet" />
 
   <style>
-    :root {
-      --bg-top: #04091a;
-      --bg-mid: #0a1633;
-      --bg-bottom: #0f2544;
-    }
-
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
-      font-family: 'Inter', sans-serif;
-      background: radial-gradient(circle at 50% 18%, #162e5a 0%, var(--bg-mid) 45%, var(--bg-top) 100%);
-      color: #f8fafc;
-      min-height: 100vh;
+    html, body {
       margin: 0;
-      overflow-x: hidden;
-      position: relative;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', sans-serif;
+      background-color: #0b162c;
+      color: #ffffff;
     }
 
     .font-festive {
       font-family: 'Great Vibes', cursive;
     }
 
-    /* Canvas de nieve y chispas detrás/sobre el contenido */
+    .font-gift {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+    }
+
+    /* Contenedor principal de la escena */
+    #scene {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(180deg, #071229 0%, #102448 38%, #1e3761 68%, #2e4570 100%);
+    }
+
+    /* Aurora boreal animada */
+    .aurora {
+      position: absolute;
+      inset: -10% -15% 35% -15%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.72;
+      filter: blur(28px);
+      background:
+        radial-gradient(ellipse 28% 55% at 14% 48%, rgba(45, 212, 191, 0.36) 0%, rgba(16, 185, 129, 0.12) 45%, transparent 72%),
+        radial-gradient(ellipse 22% 60% at 78% 42%, rgba(52, 211, 153, 0.38) 0%, rgba(45, 212, 191, 0.14) 50%, transparent 75%),
+        radial-gradient(ellipse 20% 52% at 90% 45%, rgba(45, 212, 191, 0.32) 0%, transparent 70%),
+        radial-gradient(ellipse 35% 40% at 48% 28%, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
+      animation: auroraMove 11s ease-in-out infinite alternate;
+    }
+
+    .aurora-2 {
+      position: absolute;
+      inset: -5% -10% 40% -10%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.45;
+      filter: blur(22px);
+      background:
+        repeating-linear-gradient(
+          98deg,
+          transparent 0%,
+          rgba(45, 212, 191, 0.18) 6%,
+          rgba(16, 185, 129, 0.06) 11%,
+          transparent 18%
+        );
+      mask-image: linear-gradient(180deg, transparent 0%, black 35%, black 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 35%, black 65%, transparent 100%);
+      animation: auroraCurtain 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraMove {
+      0% { transform: translateX(-2%) translateY(0) scaleY(1); opacity: 0.65; }
+      50% { transform: translateX(2%) translateY(-1.5%) scaleY(1.06); opacity: 0.85; }
+      100% { transform: translateX(-1%) translateY(1%) scaleY(0.96); opacity: 0.68; }
+    }
+
+    @keyframes auroraCurtain {
+      0% { transform: translateX(-3%) skewX(-4deg); }
+      100% { transform: translateX(3%) skewX(4deg); }
+    }
+
+    /* Luna y resplandor detrás del árbol */
+    .moon-glow {
+      position: absolute;
+      top: 10%;
+      left: 39%;
+      width: 240px;
+      height: 240px;
+      transform: translate(-50%, -20%);
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.92) 0%, rgba(219, 234, 254, 0.55) 14%, rgba(147, 197, 253, 0.28) 32%, transparent 68%);
+      z-index: 2;
+      pointer-events: none;
+      filter: blur(2px);
+      transition: transform 1.2s ease, opacity 1.2s ease;
+    }
+
+    /* Canvas de nieve y chispas */
     #snowCanvas {
-      position: fixed;
+      position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      z-index: 6;
       pointer-events: none;
-      z-index: 1;
     }
 
     #sparkCanvas {
-      position: fixed;
+      position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      z-index: 22;
       pointer-events: none;
-      z-index: 30;
     }
 
-    /* Estrellas de fondo titilando */
-    .bg-star {
-      position: fixed;
+    /* Suelo nevado en perspectiva */
+    .snow-ground {
+      position: absolute;
+      left: -8%;
+      right: -8%;
+      bottom: 92px;
+      height: 36vh;
+      min-height: 200px;
+      background:
+        radial-gradient(ellipse 65% 42% at 50% 25%, #dbeafe 0%, #93a8cf 48%, #526791 100%);
+      border-top-left-radius: 50% 28px;
+      border-top-right-radius: 50% 28px;
+      z-index: 3;
+      box-shadow: inset 0 18px 40px rgba(255, 255, 255, 0.25);
+      transition: filter 1s ease;
+    }
+
+    #scene.lit .snow-ground {
+      background:
+        radial-gradient(ellipse 65% 42% at 50% 20%, #fef9c3 0%, #dbeafe 30%, #93a8cf 68%, #526791 100%);
+    }
+
+    /* Título superior */
+    .top-title {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: 92%;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(1.15rem, 3.6vw, 1.85rem);
+      color: #ffffff;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65), 0 0 22px rgba(186, 230, 253, 0.4);
+      pointer-events: none;
+    }
+
+    /* Cabaña oscura con ventana iluminada */
+    .cabin {
+      position: absolute;
+      left: calc(50% - 260px);
+      bottom: calc(92px + 25vh);
+      width: 115px;
+      height: 115px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    @media (max-width: 640px) {
+      .cabin {
+        left: calc(50% - 175px);
+        bottom: calc(108px + 24vh);
+        width: 82px;
+        height: 82px;
+      }
+    }
+
+    /* Pinos silueta de fondo */
+    .bg-pine {
+      position: absolute;
+      bottom: calc(92px + 27vh);
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px rgba(45, 212, 191, 0.14));
+    }
+
+    /* Contenedor central del árbol y regalos */
+    .hero-stage {
+      position: absolute;
+      left: 50%;
+      bottom: 102px;
+      transform: translateX(-50%);
+      width: min(96vw, 760px);
+      height: calc(100vh - 115px);
+      max-height: 760px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Luz aura del árbol encendido */
+    .tree-lit-aura {
+      position: absolute;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%) scale(0.75);
+      width: 460px;
+      height: 480px;
       border-radius: 9999px;
-      background: #ffffff;
-      opacity: 0.3;
-      animation: twinkleStar var(--dur, 3s) ease-in-out infinite alternate;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.32) 0%, rgba(251, 191, 36, 0.16) 42%, transparent 72%);
+      opacity: 0;
+      transition: opacity 1.1s ease, transform 1.2s ease;
+      z-index: 1;
       pointer-events: none;
-      z-index: 0;
     }
 
-    @keyframes twinkleStar {
-      from { opacity: 0.15; transform: scale(0.8); }
-      to { opacity: 0.9; transform: scale(1.2); }
-    }
-
-    /* Indicador flotante "Toca la estrella" */
-    @keyframes floatHint {
-      0%, 100% { transform: translate(-50%, 0); }
-      50% { transform: translate(-50%, -8px); }
-    }
-
-    .floating-hint {
-      animation: floatHint 2s ease-in-out infinite;
-    }
-
-    /* Pulso suave de la estrella */
-    @keyframes starPulse {
-      0%, 100% {
-        filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.7)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.35));
-        transform: scale(1);
-      }
-      50% {
-        filter: drop-shadow(0 0 18px rgba(254, 240, 138, 1)) drop-shadow(0 0 34px rgba(250, 204, 21, 0.8));
-        transform: scale(1.09);
-      }
-    }
-
-    .star-group {
-      transform-box: fill-box;
-      transform-origin: center;
-      cursor: pointer;
-      animation: starPulse 2.2s ease-in-out infinite;
-      transition: transform 0.3s ease;
-    }
-
-    .star-group.lit {
-      filter: drop-shadow(0 0 22px #fef08a) drop-shadow(0 0 42px #f59e0b);
-      animation: none;
-      transform: scale(1.12);
-    }
-
-    /* Luces del árbol: apagadas por defecto */
-    .tree-light {
-      fill: #334155;
-      opacity: 0.35;
-      transition: fill 0.45s ease, opacity 0.45s ease, filter 0.45s ease;
-    }
-
-    .tree-light.on {
+    #scene.lit .tree-lit-aura {
       opacity: 1;
-      animation: bulbGlow var(--blink, 1.8s) ease-in-out infinite alternate;
+      transform: translate(-50%, -50%) scale(1.1);
+    }
+
+    /* Árbol principal SVG */
+    #mainTreeSvg {
+      position: absolute;
+      left: 50%;
+      bottom: 72px;
+      transform: translateX(-50%);
+      height: calc(100% - 62px);
+      width: auto;
+      max-width: 92vw;
+      z-index: 2;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.48));
+    }
+
+    /* Esferas y luces del árbol */
+    .ornament {
+      transition: filter 0.6s ease;
+    }
+
+    #scene.lit .ornament {
+      filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.85));
+    }
+
+    .fairy-light {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    .fairy-light.on {
+      opacity: 1;
+      animation: twinkleLight var(--dur, 1.4s) ease-in-out infinite alternate;
       animation-delay: var(--delay, 0s);
     }
 
-    .tree-light.on.gold {
-      fill: #fde047;
-      filter: drop-shadow(0 0 7px #facc15) drop-shadow(0 0 14px rgba(250, 204, 21, 0.7));
+    @keyframes twinkleLight {
+      0% { opacity: 0.45; transform: scale(0.85); }
+      100% { opacity: 1; transform: scale(1.25); }
     }
 
-    .tree-light.on.red {
-      fill: #f87171;
-      filter: drop-shadow(0 0 7px #ef4444) drop-shadow(0 0 14px rgba(239, 68, 68, 0.7));
-    }
-
-    .tree-light.on.blue {
-      fill: #60a5fa;
-      filter: drop-shadow(0 0 7px #3b82f6) drop-shadow(0 0 14px rgba(59, 130, 246, 0.7));
-    }
-
-    .tree-light.on.green {
-      fill: #4ade80;
-      filter: drop-shadow(0 0 7px #22c55e) drop-shadow(0 0 14px rgba(34, 197, 94, 0.7));
-    }
-
-    .tree-light.on.warm {
-      fill: #fef08a;
-      filter: drop-shadow(0 0 8px #fbbf24) drop-shadow(0 0 16px rgba(251, 191, 36, 0.8));
-    }
-
-    @keyframes bulbGlow {
-      0% { opacity: 0.65; }
-      100% { opacity: 1; }
-    }
-
-    /* Resplandor detrás del árbol al encenderse */
-    .tree-aura {
+    /* Estrella 3D interactiva apoyada en la nieve */
+    #starWrapper {
       position: absolute;
-      inset: 8% 10%;
-      background: radial-gradient(circle, rgba(250, 204, 21, 0.28) 0%, rgba(34, 197, 94, 0.14) 45%, transparent 72%);
-      opacity: 0;
-      transform: scale(0.75);
-      transition: opacity 1.1s ease, transform 1.1s ease;
-      pointer-events: none;
-      border-radius: 9999px;
-      z-index: 0;
-    }
-
-    .tree-aura.active {
-      opacity: 1;
-      transform: scale(1.08);
-    }
-
-    /* Guirnalda dorada sutil */
-    .garland {
-      stroke: rgba(251, 191, 36, 0.25);
-      transition: stroke 0.9s ease, filter 0.9s ease;
-    }
-
-    .garland.lit {
-      stroke: #fcd34d;
-      filter: drop-shadow(0 0 6px rgba(252, 211, 77, 0.75));
-    }
-
-    /* Animación de entrada de la tarjeta final */
-    .reveal-card {
-      opacity: 0;
-      transform: translateY(24px) scale(0.96);
-      max-height: 0;
-      overflow: hidden;
-      pointer-events: none;
-      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.9s ease, margin 0.6s ease;
-      margin-top: 0;
-    }
-
-    .reveal-card.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-      max-height: 500px;
+      left: 48%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      width: 112px;
+      height: 112px;
+      z-index: 20;
       pointer-events: auto;
-      margin-top: 1.5rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: left 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  bottom 1.15s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Botón con brillo */
-    .btn-glow {
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 50%, #0ea5e9 100%);
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    @media (max-width: 640px) {
+      #starWrapper {
+        width: 92px;
+        height: 92px;
+        bottom: 18px;
+      }
     }
 
-    .btn-glow:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 14px 32px rgba(56, 189, 248, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    #starWrapper::before {
+      content: '';
+      position: absolute;
+      inset: 10%;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(254, 240, 138, 0.72) 0%, rgba(251, 191, 36, 0.25) 45%, transparent 72%);
+      filter: blur(8px);
+      animation: starGlowPulse 1.9s ease-in-out infinite alternate;
+      pointer-events: none;
     }
 
-    .btn-glow:active {
-      transform: translateY(1px);
+    #starWrapper.flying-to-top {
+      left: 50%;
+      bottom: calc(100% - 76px);
+      transform: translateX(-50%) scale(0.76);
+      cursor: default;
     }
 
-    @keyframes bounceDown {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(6px); }
+    @media (max-width: 640px) {
+      #starWrapper.flying-to-top {
+        bottom: calc(100% - 62px);
+        transform: translateX(-50%) scale(0.66);
+      }
     }
 
-    .bounce-arrows {
-      display: inline-block;
-      animation: bounceDown 1.2s ease-in-out infinite;
+    .star-3d {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 14px rgba(254, 240, 138, 0.95)) drop-shadow(0 8px 18px rgba(217, 119, 6, 0.55));
+      animation: floatStar 2.6s ease-in-out infinite;
+    }
+
+    #starWrapper.flying-to-top .star-3d {
+      animation: spinBurst 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes starGlowPulse {
+      from { transform: scale(0.9); opacity: 0.65; }
+      to { transform: scale(1.22); opacity: 1; }
+    }
+
+    @keyframes floatStar {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(3deg); }
+    }
+
+    @keyframes spinBurst {
+      0% { transform: rotate(0deg) scale(1); }
+      60% { transform: rotate(340deg) scale(1.25); }
+      100% { transform: rotate(360deg) scale(1.05); }
+    }
+
+    /* Etiqueta "Toca la estrella ✨" */
+    #hintLabel {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: clamp(0.88rem, 2.5vw, 1.05rem);
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 12px rgba(254, 240, 138, 0.7);
+      animation: hintBounce 1.8s ease-in-out infinite;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    @keyframes hintBounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -6px); }
+    }
+
+    /* Barra inferior fija (#11192e) */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background-color: #11192e;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+      padding: 10px 16px 14px;
+    }
+
+    .btn-whatsapp {
+      background-color: #25d366;
+      color: #ffffff;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-whatsapp:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-facebook {
+      background-color: #3b5998;
+      color: #ffffff;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-facebook:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* Modal de mensaje final */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(5, 12, 28, 0.55);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 120px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeInModal 0.45s ease forwards;
+    }
+
+    @keyframes fadeInModal {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      transform: translateY(22px) scale(0.95);
+      animation: popInCard 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popInCard {
+      to { transform: translateY(0) scale(1); }
     }
   </style>
 </head>
-<body class="flex flex-col items-center justify-between px-4 py-8 sm:py-10">
+<body>
 
-  <!-- Contenedor de estrellas fijas de fondo -->
-  <div id="starsLayer" aria-hidden="true"></div>
+  <!-- Escena nocturna completa -->
+  <div id="scene">
+    <!-- Aurora boreal animada -->
+    <div class="aurora" aria-hidden="true"></div>
+    <div class="aurora-2" aria-hidden="true"></div>
 
-  <!-- Canvas de nieve -->
-  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+    <!-- Luna / resplandor detrás del árbol -->
+    <div class="moon-glow" aria-hidden="true"></div>
 
-  <!-- Canvas de chispas / confeti dorado -->
-  <canvas id="sparkCanvas" aria-hidden="true"></canvas>
+    <!-- Título superior centrado -->
+    <h1 id="pageTitle" class="top-title">Enciende el árbol de Navidad 🎄</h1>
 
-  <!-- Contenido principal -->
-  <main class="relative z-10 w-full max-w-md flex flex-col items-center text-center my-auto">
-    <!-- Encabezado -->
-    <header class="mb-4 sm:mb-6">
-      <h1 id="pageTitle" class="text-2xl sm:text-3xl font-bold tracking-tight text-amber-100 drop-shadow-[0_2px_10px_rgba(251,191,36,0.35)]">
-        Una sorpresa de Navidad para ti 🎄
-      </h1>
-      <p id="pageSubtitle" class="mt-2 text-base sm:text-lg text-sky-200/90 font-medium">
-        Enciende el árbol de Navidad 🎄
-      </p>
-    </header>
+    <!-- Pinos silueta de fondo (izquierda) -->
+    <svg class="bg-pine" style="left: 4%; width: 105px; height: 220px;" viewBox="0 0 120 260" aria-hidden="true">
+      <polygon points="60,10 10,250 110,250" fill="#071220" />
+      <polygon points="60,40 16,180 104,180" fill="#091829" />
+      <polygon points="60,10 38,85 82,85" fill="#0c1d30" />
+    </svg>
+    <svg class="bg-pine" style="left: 11%; width: 65px; height: 140px; opacity: 0.7;" viewBox="0 0 120 260" aria-hidden="true">
+      <polygon points="60,12 12,250 108,250" fill="#06101c" />
+    </svg>
 
-    <!-- Escena del Árbol -->
-    <section class="relative w-full max-w-[320px] sm:max-w-[350px] flex flex-col items-center justify-center pt-10 pb-2">
-      <!-- Aura de luz al encender -->
-      <div id="treeAura" class="tree-aura"></div>
+    <!-- Pinos silueta de fondo (derecha) -->
+    <svg class="bg-pine" style="right: 5%; width: 102px; height: 215px;" viewBox="0 0 120 260" aria-hidden="true">
+      <polygon points="60,12 10,250 110,250" fill="#071220" />
+      <polygon points="60,55 18,175 102,175" fill="#0a192b" />
+    </svg>
+    <svg class="bg-pine" style="right: 13%; width: 68px; height: 145px; opacity: 0.8;" viewBox="0 0 120 260" aria-hidden="true">
+      <polygon points="60,12 14,250 106,250" fill="#06101c" />
+    </svg>
 
-      <!-- Indicación flotante "Toca la estrella ✨" -->
-      <button
-        id="hintBadge"
-        type="button"
-        class="floating-hint absolute top-1 left-1/2 z-20 px-3.5 py-1.5 rounded-full bg-amber-300/20 border border-amber-200/60 backdrop-blur-md text-amber-100 text-xs sm:text-sm font-semibold shadow-lg whitespace-nowrap cursor-pointer"
-      >
-        Toca la estrella ✨
-      </button>
+    <!-- Pequeña cabaña oscura con ventana iluminada -->
+    <svg class="cabin" viewBox="0 0 140 140" aria-hidden="true">
+      <!-- Resplandor de ventana -->
+      <defs>
+        <radialGradient id="winGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="1" />
+          <stop offset="65%" stop-color="#f59e0b" stop-opacity="0.8" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <!-- Techo con nieve -->
+      <polygon points="10,68 70,22 130,68" fill="#1f1c29" />
+      <path d="M12 68 L70 22 L128 68" fill="none" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.65" />
+      <!-- Pared -->
+      <rect x="24" y="66" width="92" height="62" fill="#2c221b" />
+      <!-- Halo cálido -->
+      <circle cx="58" cy="96" r="32" fill="url(#winGlow)" opacity="0.7" />
+      <!-- Ventana amarilla cálida -->
+      <rect x="44" y="84" width="28" height="24" rx="2" fill="#fef08a" />
+      <line x1="58" y1="84" x2="58" y2="108" stroke="#92400e" stroke-width="2" />
+      <line x1="44" y1="96" x2="72" y2="96" stroke="#92400e" stroke-width="2" />
+    </svg>
 
-      <!-- Árbol de Navidad en SVG -->
-      <svg
-        id="christmasTree"
-        viewBox="0 0 320 400"
-        class="relative z-10 w-full h-auto select-none drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)]"
-        role="img"
-        aria-label="Árbol de Navidad interactivo"
-      >
+    <!-- Suelo nevado azulado en perspectiva -->
+    <div class="snow-ground" aria-hidden="true"></div>
+
+    <!-- Canvas de nieve cayendo -->
+    <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+    <!-- Escenario central: Árbol, esferas 3D, regalos y estrella -->
+    <div class="hero-stage">
+      <!-- Aura detrás del árbol cuando se enciende -->
+      <div class="tree-lit-aura" aria-hidden="true"></div>
+
+      <!-- Árbol de Navidad principal -->
+      <svg id="mainTreeSvg" viewBox="0 0 420 480" role="img" aria-label="Árbol de Navidad decorado con esferas brillantes">
         <defs>
-          <linearGradient id="treeGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#15803d" />
-            <stop offset="100%" stop-color="#064e3b" />
+          <!-- Gradientes de ramas -->
+          <linearGradient id="pineDark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1f5c43" />
+            <stop offset="100%" stop-color="#0b291e" />
           </linearGradient>
-          <linearGradient id="treeGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#166534" />
-            <stop offset="100%" stop-color="#052e16" />
+          <linearGradient id="pineMid" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#2d7a59" />
+            <stop offset="100%" stop-color="#123d2d" />
           </linearGradient>
-          <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#5c3a21" />
-            <stop offset="50%" stop-color="#7c4f2b" />
-            <stop offset="100%" stop-color="#432815" />
-          </linearGradient>
-          <linearGradient id="starGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+
+          <!-- Gradientes 3D para esferas -->
+          <radialGradient id="ballRed" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ff99a8" />
+            <stop offset="28%" stop-color="#dc2626" />
+            <stop offset="72%" stop-color="#7f1d1d" />
+            <stop offset="100%" stop-color="#3b0707" />
+          </radialGradient>
+          <radialGradient id="ballGold" cx="35%" cy="30%" r="68%">
             <stop offset="0%" stop-color="#fef9c3" />
-            <stop offset="55%" stop-color="#facc15" />
-            <stop offset="100%" stop-color="#d97706" />
-          </linearGradient>
+            <stop offset="30%" stop-color="#f59e0b" />
+            <stop offset="72%" stop-color="#92400e" />
+            <stop offset="100%" stop-color="#451a03" />
+          </radialGradient>
+          <radialGradient id="ballSilver" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#ffffff" />
+            <stop offset="35%" stop-color="#cbd5e1" />
+            <stop offset="72%" stop-color="#64748b" />
+            <stop offset="100%" stop-color="#1e293b" />
+          </radialGradient>
+          <radialGradient id="ballBlue" cx="35%" cy="30%" r="68%">
+            <stop offset="0%" stop-color="#c4b5fd" />
+            <stop offset="32%" stop-color="#3730a3" />
+            <stop offset="72%" stop-color="#1e1b4b" />
+            <stop offset="100%" stop-color="#090720" />
+          </radialGradient>
         </defs>
 
-        <!-- Sombra en la base / nieve -->
-        <ellipse cx="160" cy="368" rx="108" ry="16" fill="rgba(226, 232, 240, 0.16)" />
+        <!-- Silueta frondosa del árbol con textura -->
+        <g id="treeBranches"></g>
 
-        <!-- Tronco -->
-        <rect x="142" y="318" width="36" height="50" rx="6" fill="url(#trunkGrad)" />
+        <!-- Luces pequeñas que se encienden progresivamente -->
+        <g id="fairyLights"></g>
 
-        <!-- Niveles del árbol -->
-        <!-- Base (nivel 4) -->
-        <path d="M160 198 L54 328 Q160 344 266 328 Z" fill="url(#treeGrad2)" />
-        <!-- Nivel 3 -->
-        <path d="M160 144 L72 268 Q160 282 248 268 Z" fill="url(#treeGrad1)" />
-        <!-- Nivel 2 -->
-        <path d="M160 94 L94 206 Q160 218 226 206 Z" fill="url(#treeGrad2)" />
-        <!-- Nivel superior -->
-        <path d="M160 54 L118 140 Q160 150 202 140 Z" fill="url(#treeGrad1)" />
-
-        <!-- Guirnaldas -->
-        <path class="garland" d="M126 125 Q162 144 196 122" fill="none" stroke-width="3" stroke-linecap="round" />
-        <path class="garland" d="M104 185 Q160 212 216 180" fill="none" stroke-width="3.2" stroke-linecap="round" />
-        <path class="garland" d="M84 244 Q162 276 238 238" fill="none" stroke-width="3.5" stroke-linecap="round" />
-        <path class="garland" d="M68 302 Q162 338 254 298" fill="none" stroke-width="3.8" stroke-linecap="round" />
-
-        <!-- Regalos pequeños en la base -->
-        <g transform="translate(88, 332)">
-          <rect width="34" height="28" rx="4" fill="#dc2626" />
-          <rect x="14" width="6" height="28" fill="#fde047" />
-          <rect y="11" width="34" height="6" fill="#fde047" />
-        </g>
-        <g transform="translate(202, 335)">
-          <rect width="30" height="25" rx="4" fill="#2563eb" />
-          <rect x="12" width="6" height="25" fill="#e0f2fe" />
-          <rect y="10" width="30" height="5" fill="#e0f2fe" />
-        </g>
-
-        <!-- Contenedor dinámico para las luces del árbol -->
-        <g id="treeLights"></g>
-
-        <!-- Estrella interactiva superior -->
-        <g id="starButton" class="star-group" role="button" tabindex="0" aria-label="Toca la estrella para encender el árbol">
-          <circle cx="160" cy="46" r="30" fill="transparent" />
-          <path
-            d="M160 14 L169.5 34 L191.5 37 L175.5 52.5 L179.5 74.5 L160 64 L140.5 74.5 L144.5 52.5 L128.5 37 L150.5 34 Z"
-            fill="url(#starGrad)"
-            stroke="#fef9c3"
-            stroke-width="1.5"
-            stroke-linejoin="round"
-          />
+        <!-- Esferas 3D brillantes -->
+        <g id="treeOrnaments">
+          <!-- Superiores -->
+          <circle class="ornament" cx="218" cy="116" r="18" fill="url(#ballRed)" />
+          <circle class="ornament" cx="272" cy="126" r="18" fill="url(#ballGold)" />
+          <circle class="ornament" cx="186" cy="202" r="20" fill="url(#ballSilver)" />
+          <circle class="ornament" cx="268" cy="256" r="21" fill="url(#ballGold)" />
+          <!-- Medias e inferiores -->
+          <circle class="ornament" cx="122" cy="274" r="17" fill="url(#ballRed)" />
+          <circle class="ornament" cx="192" cy="296" r="21" fill="url(#ballSilver)" />
+          <circle class="ornament" cx="242" cy="284" r="16" fill="url(#ballBlue)" />
+          <circle class="ornament" cx="222" cy="304" r="16" fill="url(#ballRed)" />
+          <circle class="ornament" cx="312" cy="316" r="18" fill="url(#ballGold)" />
+          <circle class="ornament" cx="340" cy="308" r="17" fill="url(#ballSilver)" />
+          <circle class="ornament" cx="114" cy="322" r="15" fill="url(#ballSilver)" />
+          <!-- Esferas pequeñas de color -->
+          <circle cx="164" cy="158" r="7" fill="#dc2626" opacity="0.85" />
+          <circle cx="246" cy="176" r="6" fill="#0ea5e9" opacity="0.85" />
+          <circle cx="152" cy="242" r="6" fill="#f59e0b" opacity="0.9" />
+          <circle cx="298" cy="212" r="7" fill="#16a34a" opacity="0.85" />
+          <circle cx="156" cy="348" r="7" fill="#eab308" opacity="0.85" />
+          <circle cx="272" cy="356" r="7" fill="#ef4444" opacity="0.85" />
         </g>
       </svg>
-    </section>
 
-    <!-- Tarjeta del mensaje final (se revela al tocar la estrella) -->
-    <section
-      id="messageCard"
-      class="reveal-card w-full rounded-3xl bg-white/10 border border-amber-200/35 backdrop-blur-md px-6 py-6 shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
-      aria-live="polite"
-    >
-      <h2 id="finalHeading" class="font-festive text-4xl sm:text-5xl text-amber-300 drop-shadow-[0_2px_12px_rgba(250,204,21,0.45)] leading-tight">
-        PUTO EL QUE LEE
+      <!-- REGALOS EN LA BASE -->
+      <!-- 1. Izquierda: Regalo verde con cinta dorada -->
+      <svg style="position:absolute; left: calc(50% - 265px); bottom: 48px; width: 105px; height: 78px; z-index: 8;" viewBox="0 0 110 82" aria-hidden="true">
+        <rect x="4" y="14" width="102" height="64" rx="2" fill="#0e4a1c" />
+        <rect x="2" y="10" width="106" height="12" rx="2" fill="#146326" />
+        <rect x="48" y="10" width="14" height="68" fill="#d97706" />
+        <ellipse cx="55" cy="80" rx="52" ry="4" fill="rgba(15,23,42,0.35)" />
+      </svg>
+
+      <!-- 2. Izquierda: Regalo beige/crema con cinta dorada -->
+      <svg style="position:absolute; left: calc(50% - 178px); bottom: 40px; width: 74px; height: 64px; z-index: 9;" viewBox="0 0 80 70" aria-hidden="true">
+        <rect x="4" y="12" width="72" height="54" rx="2" fill="#d6c59f" />
+        <rect x="2" y="8" width="76" height="10" rx="2" fill="#e6d8b5" />
+        <rect x="34" y="8" width="12" height="58" fill="#eab308" />
+      </svg>
+
+      <!-- 3. Centro: Regalo gris/oscuro parcialmente detrás de la estrella -->
+      <svg style="position:absolute; left: calc(50% - 22px); bottom: 46px; width: 96px; height: 96px; z-index: 7;" viewBox="0 0 100 100" aria-hidden="true">
+        <rect x="4" y="10" width="92" height="86" rx="2" fill="#4b5563" />
+        <rect x="2" y="6" width="96" height="12" rx="2" fill="#6b7280" />
+        <rect x="42" y="6" width="14" height="90" fill="#ca8a04" />
+      </svg>
+
+      <!-- 4. Derecha: Caja de regalo roja con estrellas doradas, moño brillante y etiqueta "Para ti" -->
+      <div style="position:absolute; left: calc(50% + 56px); bottom: 32px; width: 158px; height: 154px; z-index: 10;" aria-hidden="true">
+        <svg viewBox="0 0 170 165" class="w-full h-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.45)]">
+          <defs>
+            <linearGradient id="goldBow" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#92400e" />
+            </linearGradient>
+          </defs>
+          <!-- Moño dorado brillante -->
+          <path d="M85 40 C58 -2, 34 22, 62 42 Z" fill="none" stroke="url(#goldBow)" stroke-width="10" stroke-linejoin="round" />
+          <path d="M85 40 C112 -2, 136 22, 108 42 Z" fill="none" stroke="url(#goldBow)" stroke-width="10" stroke-linejoin="round" />
+          <circle cx="85" cy="41" r="7" fill="#fde047" />
+          <!-- Caja roja -->
+          <rect x="14" y="54" width="142" height="102" rx="3" fill="#991b1b" />
+          <!-- Tapa -->
+          <rect x="10" y="42" width="150" height="22" rx="3" fill="#b91c1c" />
+          <!-- Cinta dorada vertical -->
+          <rect x="76" y="42" width="18" height="114" fill="url(#goldBow)" />
+          <!-- Estrellas doradas decorativas -->
+          <text x="26" y="80" font-size="13" fill="#facc15">★</text>
+          <text x="130" y="80" font-size="13" fill="#facc15">★</text>
+          <text x="24" y="142" font-size="12" fill="#facc15">★</text>
+          <text x="132" y="144" font-size="12" fill="#facc15">★</text>
+          <text x="58" y="148" font-size="10" fill="#fde047">★</text>
+          <text x="104" y="148" font-size="10" fill="#fde047">★</text>
+          <!-- Etiqueta crema "Para ti" -->
+          <rect x="34" y="80" width="102" height="50" rx="8" fill="#efe2c4" stroke="#d4af37" stroke-width="2" />
+          <text id="giftLabelText" x="85" y="113" text-anchor="middle" fill="#991b1b" font-family="Playfair Display, serif" font-style="italic" font-weight="700" font-size="25">
+            Para ti
+          </text>
+        </svg>
+      </div>
+
+      <!-- Estrella dorada 3D interactiva -->
+      <div id="starWrapper" role="button" tabindex="0" aria-label="Toca la estrella para encender el árbol">
+        <span id="hintLabel">Toca la estrella ✨</span>
+        <svg class="star-3d" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="starMain" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fffef0" />
+              <stop offset="35%" stop-color="#fde047" />
+              <stop offset="78%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <linearGradient id="starShade" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+          </defs>
+          <!-- Cuerpo principal -->
+          <path d="M60 8 L75 40 L110 45 L84 70 L90 105 L60 88 L30 105 L36 70 L10 45 L45 40 Z" fill="url(#starMain)" stroke="#fef9c3" stroke-width="2" stroke-linejoin="round" />
+          <!-- Facetas 3D internas -->
+          <polygon points="60,8 60,58 75,40" fill="rgba(255,255,255,0.45)" />
+          <polygon points="110,45 60,58 84,70" fill="url(#starShade)" opacity="0.5" />
+          <polygon points="60,88 60,58 90,105" fill="#b45309" opacity="0.35" />
+          <polygon points="30,105 60,58 36,70" fill="#d97706" opacity="0.28" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Canvas de chispas doradas -->
+    <canvas id="sparkCanvas" aria-hidden="true"></canvas>
+  </div>
+
+  <!-- Modal / Tarjeta del mensaje final -->
+  <div id="finalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="finalHeading">
+    <div class="modal-card w-full max-w-md rounded-3xl bg-slate-900/90 border border-amber-300/40 backdrop-blur-xl px-6 py-7 text-center shadow-[0_25px_60px_rgba(0,0,0,0.65)] relative">
+      <button id="closeFinalModal" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-sm cursor-pointer" aria-label="Cerrar mensaje">✕</button>
+
+      <h2 id="finalHeading" class="font-festive text-4xl sm:text-5xl text-amber-300 drop-shadow-[0_2px_12px_rgba(250,204,21,0.45)]">
+        ¡Feliz Navidad!
       </h2>
 
-      <p id="finalMessage" class="mt-3 text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-        Si lees esto más.
-      </p>
+      <p id="finalMessage" class="mt-3 text-slate-100 text-sm sm:text-base leading-relaxed whitespace-pre-line"></p>
 
       <div class="mt-4 pt-4 border-t border-white/15">
-        <p class="text-xs sm:text-sm uppercase tracking-widest text-sky-200/80">
-          con cariño,
-        </p>
-        <p id="finalSender" class="mt-1 text-xl sm:text-2xl font-bold text-amber-200">
-          MAXI
-        </p>
+        <p class="text-xs uppercase tracking-widest text-sky-200/80">con cariño,</p>
+        <p id="finalSender" class="mt-1 text-xl sm:text-2xl font-bold text-amber-200"></p>
       </div>
 
-      <!-- Sección para enviar con tu propio nombre -->
-      <div class="mt-6 pt-5 border-t border-white/15 flex flex-col items-center gap-2">
-        <button
-          id="openShareBtn"
-          type="button"
-          class="text-sm sm:text-base font-semibold text-sky-200 hover:text-white transition-colors cursor-pointer"
-        >
-          💙 Envíalo con tu nombre
-        </button>
-        <span class="bounce-arrows text-lg select-none" aria-hidden="true">👇👇👇👇</span>
-        <button
-          id="okShareBtn"
-          type="button"
-          class="btn-glow mt-1 px-7 py-2.5 rounded-full text-white font-bold text-sm sm:text-base tracking-wide cursor-pointer"
-        >
-          👉 OK
-        </button>
-      </div>
-    </section>
+      <button id="openCustomizeBtn" type="button" class="mt-5 px-5 py-2.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-200 text-xs sm:text-sm font-semibold transition-colors cursor-pointer">
+        ✏️ Personalizar con tu nombre
+      </button>
+    </div>
+  </div>
 
-    <!-- Pequeño texto de ayuda si aún no tocó la estrella -->
-    <p id="tapFooterNote" class="mt-3 text-xs text-slate-300/70">
-      Presiona la estrella brillante para descubrir tu sorpresa.
-    </p>
-  </main>
+  <!-- Modal para personalizar la URL (?nombre=...&msg=...) -->
+  <div id="customModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+    <div class="modal-card w-full max-w-md rounded-3xl bg-slate-900 border border-white/15 p-6 text-left shadow-2xl relative">
+      <button id="closeCustomModal" type="button" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-sm cursor-pointer" aria-label="Cerrar">✕</button>
+      <h3 id="customTitle" class="text-lg font-bold text-amber-200">Personaliza tu enlace 🎄</h3>
+      <p class="mt-1 text-xs text-slate-300">Escribe tu nombre y un mensaje para crear tu propia tarjeta.</p>
 
-  <!-- Modal para personalizar y compartir -->
-  <div
-    id="shareModal"
-    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalTitle"
-  >
-    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-white/15 p-6 shadow-2xl text-left">
-      <div class="flex items-start justify-between gap-3">
+      <form id="customForm" class="mt-4 space-y-3.5">
         <div>
-          <h3 id="modalTitle" class="text-lg sm:text-xl font-bold text-amber-200">
-            Personaliza tu saludo 🎄
-          </h3>
-          <p class="mt-1 text-xs sm:text-sm text-slate-300">
-            Escribe tu nombre y un mensaje opcional para generar tu enlace listo para compartir.
-          </p>
+          <label for="inputSender" class="block text-xs font-semibold text-sky-200 mb-1">Tu nombre</label>
+          <input id="inputSender" type="text" maxlength="50" placeholder="Ej. María y Juan" required class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
-        <button
-          id="closeModalBtn"
-          type="button"
-          class="p-2 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-          aria-label="Cerrar"
-        >
-          ✕
-        </button>
-      </div>
-
-      <form id="shareForm" class="mt-5 space-y-4">
         <div>
-          <label for="inputSender" class="block text-xs font-semibold uppercase tracking-wider text-sky-200 mb-1.5">
-            Tu nombre / firma
-          </label>
-          <input
-            id="inputSender"
-            type="text"
-            maxlength="50"
-            placeholder="Ej. María y Juan"
-            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400"
-            required
-          />
+          <label for="inputMessage" class="block text-xs font-semibold text-sky-200 mb-1">Mensaje (opcional)</label>
+          <textarea id="inputMessage" rows="3" maxlength="240" placeholder="Tus deseos de Navidad..." class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"></textarea>
         </div>
-
-        <div>
-          <label for="inputMessage" class="block text-xs font-semibold uppercase tracking-wider text-sky-200 mb-1.5">
-            Mensaje personalizado (opcional)
-          </label>
-          <textarea
-            id="inputMessage"
-            rows="3"
-            maxlength="240"
-            placeholder="Escribe aquí tus deseos de Navidad..."
-            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-400 resize-none"
-          ></textarea>
-        </div>
-
-        <!-- Enlace generado -->
-        <div id="generatedBox" class="hidden rounded-2xl bg-slate-800/80 border border-amber-300/30 p-3 space-y-2.5">
-          <p class="text-xs font-medium text-amber-200">
-            ¡Tu enlace está listo!
-          </p>
-          <input
-            id="generatedUrl"
-            type="text"
-            readonly
-            class="w-full rounded-lg bg-slate-950/70 border border-slate-700 px-3 py-2 text-xs text-slate-200 focus:outline-none"
-          />
-          <div class="flex flex-wrap gap-2">
-            <button
-              id="copyUrlBtn"
-              type="button"
-              class="flex-1 px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-colors cursor-pointer"
-            >
-              📋 Copiar enlace
-            </button>
-            <button
-              id="previewMineBtn"
-              type="button"
-              class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
-            >
-              Ver vista previa
-            </button>
-          </div>
-          <p id="copyFeedback" class="hidden text-xs text-emerald-300 font-medium">
-            ¡Enlace copiado al portapapeles!
-          </p>
-        </div>
-
-        <button
-          type="submit"
-          class="w-full btn-glow py-3 rounded-xl text-white font-bold text-sm cursor-pointer"
-        >
-          ✨ Generar enlace para compartir
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm cursor-pointer">
+          Aplicar y copiar enlace
         </button>
+        <p id="copyStatus" class="hidden text-xs text-emerald-300 font-medium text-center">¡Enlace actualizado y copiado al portapapeles!</p>
       </form>
     </div>
   </div>
 
+  <!-- Barra fija inferior (#11192e) -->
+  <footer class="bottom-bar flex flex-col items-center justify-center text-center">
+    <p class="text-xs sm:text-sm font-bold text-white leading-snug">
+      Este es el tuyo 🎄
+    </p>
+    <p class="text-[11px] sm:text-xs font-semibold text-slate-200 mt-0.5 mb-2.5">
+      Envíalo a tus grupos, amigos y familiares 👇
+    </p>
+    <div class="flex items-center justify-center gap-3 w-full max-w-md">
+      <button id="shareWhatsApp" type="button" class="btn-whatsapp flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base shadow-lg cursor-pointer">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.04 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M8.53 7.33C8.37 7.33 8.1 7.39 7.87 7.64C7.65 7.89 7 8.5 7 9.71C7 10.93 7.89 12.1 8 12.27C8.14 12.44 9.76 14.94 12.25 16C12.84 16.27 13.3 16.42 13.66 16.53C14.25 16.72 14.79 16.69 15.22 16.63C15.7 16.56 16.68 16.03 16.89 15.45C17.1 14.87 17.1 14.38 17.04 14.27C16.97 14.17 16.81 14.11 16.56 14C16.31 13.86 15.09 13.26 14.87 13.18C14.64 13.1 14.5 13.06 14.31 13.3C14.15 13.55 13.67 14.11 13.53 14.27C13.38 14.44 13.24 14.46 13 14.34C12.74 14.21 11.94 13.95 11 13.11C10.26 12.45 9.77 11.64 9.62 11.39C9.5 11.15 9.61 11 9.73 10.89C9.84 10.78 10 10.6 10.1 10.45C10.23 10.31 10.27 10.2 10.35 10.04C10.43 9.87 10.39 9.73 10.33 9.61C10.27 9.5 9.77 8.26 9.56 7.77C9.36 7.29 9.16 7.35 9 7.34C8.86 7.34 8.7 7.33 8.53 7.33Z" />
+        </svg>
+        <span>WhatsApp</span>
+      </button>
+
+      <button id="shareFacebook" type="button" class="btn-facebook flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl font-bold text-sm sm:text-base shadow-lg cursor-pointer">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2.04C6.5 2.04 2 6.53 2 12.06C2 17.06 5.66 21.21 10.44 21.96V14.96H7.9V12.06H10.44V9.85C10.44 7.34 11.93 5.96 14.22 5.96C15.31 5.96 16.45 6.15 16.45 6.15V8.62H15.19C13.95 8.62 13.56 9.39 13.56 10.18V12.06H16.34L15.89 14.96H13.56V21.96A10 10 0 0 0 22 12.06C22 6.53 17.5 2.04 12 2.04Z" />
+        </svg>
+        <span>Facebook</span>
+      </button>
+    </div>
+  </footer>
+
   <script>
     /* =========================================================================
-       CONFIGURACIÓN EDITABLE — MODIFICA AQUÍ TUS TEXTOS POR DEFECTO
+       CONFIGURACIÓN EDITABLE EN ESPAÑOL
+       Cambia aquí los textos por defecto de tu escena navideña:
        ========================================================================= */
     const CONFIG = {
-      // Título que aparece arriba de la pantalla
-      title: 'Una sorpresa de Navidad para ti 🎄',
+      // Título superior centrado
+      title: 'Enciende el árbol de Navidad 🎄',
 
-      // Subtítulo debajo del título
-      subtitle: 'Enciende el árbol de Navidad 🎄',
-
-      // Indicación flotante sobre la estrella
+      // Texto flotante justo encima de la estrella dorada
       hintText: 'Toca la estrella ✨',
 
-      // Encabezado grande que aparece al encender el árbol
-      finalHeading: 'Puto el que lee',
+      // Texto de la etiqueta crema del regalo rojo
+      giftLabel: 'Para ti',
 
-      // Mensaje final que quieres mostrar (puedes usar \n para saltos de línea)
+      // Encabezado grande del mensaje final
+      finalHeading: '¡Feliz Navidad!',
+
+      // Mensaje final que se muestra al tocar la estrella (usa \n para saltos de línea)
       defaultMessage:
-        'Y si lees esto... más puto sos todavía.',
+        'Que la luz, la paz y la alegría de esta Navidad llenen tu hogar y se queden contigo durante todo el año nuevo.',
 
       // Nombre o firma por defecto debajo de "con cariño,"
-      defaultSender: 'MAXI'
+      defaultSender: 'Tu familia y amigos'
     };
     /* ========================================================================= */
 
-    // Referencias del DOM
+    const scene = document.getElementById('scene');
     const pageTitle = document.getElementById('pageTitle');
-    const pageSubtitle = document.getElementById('pageSubtitle');
-    const hintBadge = document.getElementById('hintBadge');
+    const hintLabel = document.getElementById('hintLabel');
+    const giftLabelText = document.getElementById('giftLabelText');
+    const starWrapper = document.getElementById('starWrapper');
+    const finalModal = document.getElementById('finalModal');
+    const closeFinalModal = document.getElementById('closeFinalModal');
     const finalHeading = document.getElementById('finalHeading');
     const finalMessage = document.getElementById('finalMessage');
     const finalSender = document.getElementById('finalSender');
-    const starButton = document.getElementById('starButton');
-    const treeAura = document.getElementById('treeAura');
-    const messageCard = document.getElementById('messageCard');
-    const tapFooterNote = document.getElementById('tapFooterNote');
-    const treeLightsContainer = document.getElementById('treeLights');
-
-    // Modal de personalización
-    const shareModal = document.getElementById('shareModal');
-    const openShareBtn = document.getElementById('openShareBtn');
-    const okShareBtn = document.getElementById('okShareBtn');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const shareForm = document.getElementById('shareForm');
+    const openCustomizeBtn = document.getElementById('openCustomizeBtn');
+    const customModal = document.getElementById('customModal');
+    const closeCustomModal = document.getElementById('closeCustomModal');
+    const customForm = document.getElementById('customForm');
     const inputSender = document.getElementById('inputSender');
     const inputMessage = document.getElementById('inputMessage');
-    const generatedBox = document.getElementById('generatedBox');
-    const generatedUrl = document.getElementById('generatedUrl');
-    const copyUrlBtn = document.getElementById('copyUrlBtn');
-    const previewMineBtn = document.getElementById('previewMineBtn');
-    const copyFeedback = document.getElementById('copyFeedback');
+    const copyStatus = document.getElementById('copyStatus');
 
-    // Leer parámetros opcionales de la URL (?nombre=...&msg=...)
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentSender = (urlParams.get('nombre') || '').trim() || CONFIG.defaultSender;
-    const currentMessage = (urlParams.get('msg') || '').trim() || CONFIG.defaultMessage;
+    // Leer parámetros de la URL (?nombre=...&msg=...)
+    const params = new URLSearchParams(window.location.search);
+    let currentSender = (params.get('nombre') || '').trim() || CONFIG.defaultSender;
+    let currentMessage = (params.get('msg') || '').trim() || CONFIG.defaultMessage;
 
-    // Aplicar textos iniciales desde CONFIG (o URL)
+    // Aplicar textos iniciales
     pageTitle.textContent = CONFIG.title;
-    pageSubtitle.textContent = CONFIG.subtitle;
-    hintBadge.textContent = CONFIG.hintText;
+    hintLabel.textContent = CONFIG.hintText;
+    giftLabelText.textContent = CONFIG.giftLabel;
     finalHeading.textContent = CONFIG.finalHeading;
     finalMessage.textContent = currentMessage;
     finalSender.textContent = currentSender;
 
-    // Generar estrellas sutiles de fondo
-    function createBackgroundStars() {
-      const starsLayer = document.getElementById('starsLayer');
-      const totalStars = 55;
-      for (let i = 0; i < totalStars; i++) {
-        const star = document.createElement('div');
-        star.className = 'bg-star';
-        const size = Math.random() * 2.5 + 1;
-        star.style.width = `${size}px`;
-        star.style.height = `${size}px`;
-        star.style.left = `${Math.random() * 100}%`;
-        star.style.top = `${Math.random() * 100}%`;
-        star.style.setProperty('--dur', `${(Math.random() * 3 + 2).toFixed(2)}s`);
-        star.style.animationDelay = `${(Math.random() * 3).toFixed(2)}s`;
-        starsLayer.appendChild(star);
-      }
-    }
+    // Generar ramas frondosas con textura y nieve en el árbol SVG
+    function buildTreeBranches() {
+      const container = document.getElementById('treeBranches');
+      const ns = 'http://www.w3.org/2000/svg';
+      const layers = [
+        { y: 78, halfW: 48, h: 66 },
+        { y: 124, halfW: 86, h: 80 },
+        { y: 178, halfW: 124, h: 92 },
+        { y: 238, halfW: 158, h: 102 },
+        { y: 300, halfW: 188, h: 112 }
+      ];
 
-    // Coordenadas de las luces repartidas sobre el árbol SVG
-    const LIGHT_POSITIONS = [
-      // Nivel superior
-      { x: 160, y: 88, c: 'gold' },
-      { x: 146, y: 112, c: 'red' },
-      { x: 175, y: 114, c: 'blue' },
-      { x: 136, y: 134, c: 'warm' },
-      { x: 162, y: 138, c: 'green' },
-      { x: 187, y: 132, c: 'gold' },
-      // Nivel 2
-      { x: 126, y: 166, c: 'warm' },
-      { x: 152, y: 162, c: 'red' },
-      { x: 182, y: 164, c: 'gold' },
-      { x: 112, y: 194, c: 'blue' },
-      { x: 139, y: 198, c: 'green' },
-      { x: 167, y: 196, c: 'warm' },
-      { x: 197, y: 192, c: 'red' },
-      { x: 214, y: 204, c: 'gold' },
-      // Nivel 3
-      { x: 116, y: 226, c: 'red' },
-      { x: 144, y: 230, c: 'blue' },
-      { x: 176, y: 228, c: 'warm' },
-      { x: 204, y: 226, c: 'green' },
-      { x: 96, y: 256, c: 'gold' },
-      { x: 128, y: 262, c: 'warm' },
-      { x: 160, y: 260, c: 'red' },
-      { x: 192, y: 262, c: 'blue' },
-      { x: 224, y: 252, c: 'gold' },
-      // Base (nivel 4)
-      { x: 102, y: 290, c: 'green' },
-      { x: 134, y: 296, c: 'red' },
-      { x: 164, y: 294, c: 'gold' },
-      { x: 194, y: 296, c: 'warm' },
-      { x: 224, y: 288, c: 'blue' },
-      { x: 76, y: 318, c: 'warm' },
-      { x: 114, y: 322, c: 'blue' },
-      { x: 150, y: 326, c: 'gold' },
-      { x: 184, y: 324, c: 'red' },
-      { x: 218, y: 320, c: 'green' },
-      { x: 246, y: 314, c: 'gold' }
-    ];
+      layers.forEach((layer, idx) => {
+        const path = document.createElementNS(ns, 'path');
+        const cx = 210;
+        const left = cx - layer.halfW;
+        const right = cx + layer.halfW;
+        const bottom = layer.y + layer.h;
+        path.setAttribute(
+          'd',
+          `M ${cx} ${layer.y - 38} L ${left} ${bottom} Q ${cx - layer.halfW * 0.4} ${bottom + 20} ${cx} ${bottom + 14} Q ${cx + layer.halfW * 0.4} ${bottom + 20} ${right} ${bottom} Z`
+        );
+        path.setAttribute('fill', idx % 2 === 0 ? 'url(#pineMid)' : 'url(#pineDark)');
+        container.appendChild(path);
 
-    // Dibujar los focos en el SVG
-    const bulbElements = [];
-    function renderTreeLights() {
-      const svgNS = 'http://www.w3.org/2000/svg';
-      LIGHT_POSITIONS.forEach((pos, idx) => {
-        const circle = document.createElementNS(svgNS, 'circle');
-        circle.setAttribute('cx', pos.x);
-        circle.setAttribute('cy', pos.y);
-        circle.setAttribute('r', idx % 4 === 0 ? '6.2' : '5.2');
-        circle.classList.add('tree-light', pos.c);
-        circle.style.setProperty('--blink', `${(1.3 + Math.random() * 1.4).toFixed(2)}s`);
-        circle.style.setProperty('--delay', `${(Math.random() * 1.2).toFixed(2)}s`);
-        treeLightsContainer.appendChild(circle);
-        bulbElements.push(circle);
+        // Toques de nieve en las ramas
+        for (let i = 0; i < 16 + idx * 5; i++) {
+          const t = Math.random();
+          const spread = (Math.random() * 2 - 1) * layer.halfW * (0.18 + t * 0.72);
+          const snowDot = document.createElementNS(ns, 'ellipse');
+          snowDot.setAttribute('cx', cx + spread);
+          snowDot.setAttribute('cy', layer.y - 8 + t * layer.h * 0.95);
+          snowDot.setAttribute('rx', 3 + Math.random() * 6);
+          snowDot.setAttribute('ry', 1.8 + Math.random() * 2.5);
+          snowDot.setAttribute('fill', '#e2e8f0');
+          snowDot.setAttribute('opacity', (0.28 + Math.random() * 0.4).toFixed(2));
+          container.appendChild(snowDot);
+        }
       });
     }
 
-    // Canvas de nieve cayendo suavemente
+    // Luces pequeñas del árbol que se encienden progresivamente
+    const lightEls = [];
+    function buildFairyLights() {
+      const container = document.getElementById('fairyLights');
+      const ns = 'http://www.w3.org/2000/svg';
+      const colors = ['#fef08a', '#fde047', '#fca5a5', '#93c5fd', '#86efac', '#ffffff'];
+
+      for (let i = 0; i < 42; i++) {
+        const progress = i / 41;
+        const y = 78 + progress * 305;
+        const maxX = 28 + progress * 145;
+        const x = 210 + (Math.random() * 2 - 1) * maxX * 0.85;
+        const circle = document.createElementNS(ns, 'circle');
+        circle.setAttribute('cx', x);
+        circle.setAttribute('cy', y);
+        circle.setAttribute('r', 3.4 + Math.random() * 2.4);
+        circle.setAttribute('fill', colors[i % colors.length]);
+        circle.classList.add('fairy-light');
+        circle.style.setProperty('--dur', `${(1.1 + Math.random() * 1.2).toFixed(2)}s`);
+        circle.style.setProperty('--delay', `${(Math.random() * 0.9).toFixed(2)}s`);
+        container.appendChild(circle);
+        lightEls.push(circle);
+      }
+    }
+
+    // Canvas de nieve continua
     const snowCanvas = document.getElementById('snowCanvas');
     const snowCtx = snowCanvas.getContext('2d');
-    let snowflakes = [];
+    const sparkCanvas = document.getElementById('sparkCanvas');
+    const sparkCtx = sparkCanvas.getContext('2d');
+
+    let flakes = [];
+    let sparks = [];
 
     function resizeCanvases() {
       snowCanvas.width = window.innerWidth;
@@ -646,197 +874,174 @@
     }
 
     function initSnow() {
-      snowflakes = [];
-      const count = Math.min(85, Math.floor(window.innerWidth / 12));
+      flakes = [];
+      const count = Math.min(95, Math.floor(window.innerWidth / 11));
       for (let i = 0; i < count; i++) {
-        snowflakes.push({
+        flakes.push({
           x: Math.random() * snowCanvas.width,
           y: Math.random() * snowCanvas.height,
-          r: Math.random() * 2.6 + 1,
-          speedY: Math.random() * 0.9 + 0.35,
-          driftX: Math.random() * 0.6 - 0.3,
-          opacity: Math.random() * 0.65 + 0.25
+          r: Math.random() * 2.6 + 0.9,
+          vy: Math.random() * 0.95 + 0.35,
+          vx: Math.random() * 0.5 - 0.25,
+          a: Math.random() * 0.65 + 0.25
         });
       }
     }
 
-    function animateSnow() {
+    function drawSnow() {
       snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-      for (const f of snowflakes) {
-        f.y += f.speedY;
-        f.x += f.driftX + Math.sin(f.y * 0.01) * 0.2;
-
-        if (f.y > snowCanvas.height + 5) {
-          f.y = -5;
+      for (const f of flakes) {
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.y * 0.012) * 0.22;
+        if (f.y > snowCanvas.height + 6) {
+          f.y = -6;
           f.x = Math.random() * snowCanvas.width;
         }
-        if (f.x > snowCanvas.width + 5) f.x = -5;
-        if (f.x < -5) f.x = snowCanvas.width + 5;
-
         snowCtx.beginPath();
         snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
         snowCtx.fill();
       }
-      requestAnimationFrame(animateSnow);
+      requestAnimationFrame(drawSnow);
     }
 
-    // Canvas de chispas / confeti dorado al encender el árbol
-    const sparkCanvas = document.getElementById('sparkCanvas');
-    const sparkCtx = sparkCanvas.getContext('2d');
-    let sparks = [];
-
-    function spawnSparks(originX, originY, amount = 75) {
-      const palette = ['#fef08a', '#facc15', '#fbbf24', '#ffffff', '#fca5a5', '#93c5fd', '#86efac'];
-      for (let i = 0; i < amount; i++) {
+    // Estela de chispas doradas
+    function emitSparks(x, y, count = 24) {
+      const palette = ['#fef9c3', '#fde047', '#f59e0b', '#ffffff'];
+      for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 5.8 + 1.8;
+        const speed = Math.random() * 4.2 + 0.8;
         sparks.push({
-          x: originX,
-          y: originY,
+          x,
+          y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          size: Math.random() * 4.5 + 2,
+          vy: Math.sin(angle) * speed - 0.8,
+          r: Math.random() * 3.8 + 1.4,
           color: palette[Math.floor(Math.random() * palette.length)],
           alpha: 1,
-          decay: Math.random() * 0.016 + 0.009,
-          gravity: 0.08
+          decay: Math.random() * 0.02 + 0.012
         });
       }
     }
 
-    function animateSparks() {
+    function drawSparks() {
       sparkCtx.clearRect(0, 0, sparkCanvas.width, sparkCanvas.height);
       sparks = sparks.filter((s) => s.alpha > 0.02);
       for (const s of sparks) {
         s.x += s.vx;
         s.y += s.vy;
-        s.vy += s.gravity;
+        s.vy += 0.05;
         s.alpha -= s.decay;
-
         sparkCtx.save();
         sparkCtx.globalAlpha = Math.max(0, s.alpha);
         sparkCtx.fillStyle = s.color;
         sparkCtx.beginPath();
-        sparkCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        sparkCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         sparkCtx.fill();
         sparkCtx.restore();
       }
-      requestAnimationFrame(animateSparks);
+      requestAnimationFrame(drawSparks);
     }
 
-    // Estado del encendido
-    let isLit = false;
+    // Interacción principal: volar la estrella y encender el árbol
+    let activated = false;
+    function activateTree() {
+      if (activated) {
+        finalModal.classList.add('open');
+        return;
+      }
+      activated = true;
+      hintLabel.style.opacity = '0';
 
-    function lightUpTree() {
-      // Obtener posición real de la estrella para lanzar las chispas desde ahí
-      const rect = starButton.getBoundingClientRect();
-      const centerX = rect.left + rect.width / 2;
-      const centerY = rect.top + rect.height / 2;
+      // Emitir chispas mientras vuela hacia la punta
+      starWrapper.classList.add('flying-to-top');
+      const trailTimer = setInterval(() => {
+        const rect = starWrapper.getBoundingClientRect();
+        emitSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 14);
+      }, 45);
 
-      spawnSparks(centerX, centerY, isLit ? 40 : 85);
-
-      if (isLit) return;
-      isLit = true;
-
-      starButton.classList.add('lit');
-      treeAura.classList.add('active');
-      hintBadge.style.opacity = '0';
-      hintBadge.style.pointerEvents = 'none';
-      tapFooterNote.style.display = 'none';
-
-      // Encender guirnaldas
-      document.querySelectorAll('.garland').forEach((g) => g.classList.add('lit'));
-
-      // Encender luces progresivamente de arriba hacia abajo
-      bulbElements.forEach((bulb, index) => {
-        setTimeout(() => {
-          bulb.classList.add('on');
-        }, index * 45);
-      });
-
-      // Revelar tarjeta con el mensaje final
       setTimeout(() => {
-        messageCard.classList.add('show');
-        spawnSparks(window.innerWidth / 2, rect.bottom + 80, 45);
-      }, 650);
+        clearInterval(trailTimer);
+        scene.classList.add('lit');
+        const rect = starWrapper.getBoundingClientRect();
+        emitSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 70);
+
+        // Encender luces progresivamente
+        lightEls.forEach((el, idx) => {
+          setTimeout(() => el.classList.add('on'), idx * 35);
+        });
+
+        // Mostrar modal elegante con el mensaje final
+        setTimeout(() => {
+          finalModal.classList.add('open');
+        }, 900);
+      }, 1150);
     }
 
-    // Eventos para tocar la estrella (clic, toque y teclado)
-    starButton.addEventListener('click', lightUpTree);
-    hintBadge.addEventListener('click', lightUpTree);
-    starButton.addEventListener('keydown', (e) => {
+    starWrapper.addEventListener('click', activateTree);
+    starWrapper.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        lightUpTree();
+        activateTree();
       }
     });
 
-    // Abrir / cerrar modal para personalizar enlace
-    function openModal() {
-      inputSender.value = currentSender === CONFIG.defaultSender ? '' : currentSender;
-      inputMessage.value = currentMessage === CONFIG.defaultMessage ? '' : currentMessage;
-      generatedBox.classList.add('hidden');
-      copyFeedback.classList.add('hidden');
-      shareModal.classList.remove('hidden');
-      shareModal.classList.add('flex');
-      setTimeout(() => inputSender.focus(), 100);
-    }
-
-    function closeModal() {
-      shareModal.classList.add('hidden');
-      shareModal.classList.remove('flex');
-    }
-
-    openShareBtn.addEventListener('click', openModal);
-    okShareBtn.addEventListener('click', openModal);
-    closeModalBtn.addEventListener('click', closeModal);
-    shareModal.addEventListener('click', (e) => {
-      if (e.target === shareModal) closeModal();
+    closeFinalModal.addEventListener('click', () => finalModal.classList.remove('open'));
+    finalModal.addEventListener('click', (e) => {
+      if (e.target === finalModal) finalModal.classList.remove('open');
     });
 
-    // Generar enlace con parámetros URL
-    shareForm.addEventListener('submit', (e) => {
+    // Personalización del enlace
+    openCustomizeBtn.addEventListener('click', () => {
+      inputSender.value = currentSender === CONFIG.defaultSender ? '' : currentSender;
+      inputMessage.value = currentMessage === CONFIG.defaultMessage ? '' : currentMessage;
+      copyStatus.classList.add('hidden');
+      customModal.classList.add('open');
+    });
+
+    closeCustomModal.addEventListener('click', () => customModal.classList.remove('open'));
+    customModal.addEventListener('click', (e) => {
+      if (e.target === customModal) customModal.classList.remove('open');
+    });
+
+    customForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const sender = inputSender.value.trim();
       const msg = inputMessage.value.trim();
       if (!sender) return;
 
-      const base = window.location.origin + window.location.pathname;
-      const params = new URLSearchParams();
-      params.set('nombre', sender);
-      if (msg) params.set('msg', msg);
+      currentSender = sender;
+      currentMessage = msg || CONFIG.defaultMessage;
+      finalSender.textContent = currentSender;
+      finalMessage.textContent = currentMessage;
 
-      const finalUrl = `${base}?${params.toString()}`;
-      generatedUrl.value = finalUrl;
-      generatedBox.classList.remove('hidden');
-      copyFeedback.classList.add('hidden');
-    });
+      const newParams = new URLSearchParams();
+      newParams.set('nombre', sender);
+      if (msg) newParams.set('msg', msg);
+      const newUrl = `${window.location.origin}${window.location.pathname}?${newParams.toString()}`;
+      window.history.replaceState({}, '', newUrl);
 
-    // Copiar enlace usando execCommand('copy') para máxima compatibilidad
-    copyUrlBtn.addEventListener('click', () => {
-      generatedUrl.select();
-      generatedUrl.setSelectionRange(0, 99999);
+      const temp = document.createElement('input');
+      temp.value = newUrl;
+      document.body.appendChild(temp);
+      temp.select();
       try {
         document.execCommand('copy');
-        copyFeedback.classList.remove('hidden');
-      } catch (err) {
-        copyFeedback.textContent = 'Selecciona y copia el enlace manualmente.';
-        copyFeedback.classList.remove('hidden');
-      }
+      } catch (err) {}
+      document.body.removeChild(temp);
+      copyStatus.classList.remove('hidden');
     });
 
-    // Aplicar vista previa directa sin recargar
-    previewMineBtn.addEventListener('click', () => {
-      const sender = inputSender.value.trim() || CONFIG.defaultSender;
-      const msg = inputMessage.value.trim() || CONFIG.defaultMessage;
-      finalSender.textContent = sender;
-      finalMessage.textContent = msg;
-      closeModal();
-      messageCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // Botones de compartir en WhatsApp y Facebook
+    document.getElementById('shareWhatsApp').addEventListener('click', () => {
+      const shareText = `${CONFIG.title} ${window.location.href}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
     });
 
-    // Inicialización al cargar la página
+    document.getElementById('shareFacebook').addEventListener('click', () => {
+      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}`, '_blank', 'noopener,noreferrer');
+    });
+
     window.addEventListener('resize', () => {
       resizeCanvases();
       initSnow();
@@ -844,11 +1049,11 @@
 
     window.onload = function () {
       resizeCanvases();
-      createBackgroundStars();
-      renderTreeLights();
+      buildTreeBranches();
+      buildFairyLights();
       initSnow();
-      animateSnow();
-      animateSparks();
+      drawSnow();
+      drawSparks();
     };
   </script>
 </body>
